@@ -1,0 +1,17 @@
+# Keep local firmware and Windows driver packages out of the repository.
+*.[bB][iI][nN]
+*.bin.zst
+*.bin.xz
+*.[cC][aA][bB]
+*.[cC][aA][tT]
+*.[iI][nN][fF]
+*.[eE][xX][eE]
+*.[sS][yY][sS]
+ThinkCam-export/
+DriverStore/
+ishheciextensiontemplate.inf_amd64_*/
+
+# Local Python artifacts
+__pycache__/
+*.py[cod]
+.venv/

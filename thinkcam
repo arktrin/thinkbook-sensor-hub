@@ -1,0 +1,86 @@
+#!/usr/bin/python3 -B
+"""Local ThinkBook camera previews and sensor readings."""
+import argparse
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import preview
+import tof
+
+UNITS = {'rgb': 'thinkbook-rgb-preview.service', 'ir': 'thinkbook-ir-lit.service'}
+
+
+def active(unit):
+    return sp.run(['systemctl', '--user', 'is-active', '--quiet', unit]).returncode == 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description='ThinkBook cameras and sensors. Press Q to close a preview or Ctrl+C to stop ToF readings.')
+    parser.add_argument('mode', choices=['rgb', 'ir', 'tof', 'live', 'light', 'kbd', 'stop', 'status'],
+                        help='rgb — color camera, ir — infrared camera, tof — distance, light — ambient light, '
+                             'kbd — keyboard backlight test, live — ToF depth map, '
+                             'stop — close camera previews, status — check devices')
+    parser.add_argument('--zones', action='store_true', help='Show all 16 ToF distances in millimeters')
+    parser.add_argument('--once', action='store_true', help='Read one ToF sample and exit')
+    parser.add_argument('--json', action='store_true', help='Print sensor readings as JSON')
+    parser.add_argument('--live', action='store_true', help='Show a live graph of ambient light (light mode only)')
+    args = parser.parse_args()
+    action = args.mode
+    if args.live and (action != 'light' or args.json):
+        parser.error('Use "thinkcam light --live" without --json to open the graph')
+    if (args.zones or args.once) and action != 'tof':
+        parser.error('--zones and --once require tof mode')
+    if args.live:
+        import light_live
+        return light_live.main()
+    if action in ('tof', 'light'):
+        return tof.run(args)
+    if args.json:
+        parser.error('--json requires tof or light mode')
+    if action == 'kbd':
+        import keyboard_light
+        return keyboard_light.main()
+    if action == 'live':
+        import live
+        return live.main()
+    if action == 'status':
+        for mode, unit in UNITS.items():
+            state = 'open' if active(unit) else 'closed'
+            try:
+                print(f'{mode}  {preview.find_camera(mode == "ir")}  preview {state}')
+            except RuntimeError as err:
+                print(f'{mode}  {err}')
+        tof.status()
+        return
+    for mode, unit in UNITS.items():
+        if active(unit):
+            if action != 'stop':
+                raise RuntimeError(f'The {mode} preview is already open. Press Q or run "thinkcam stop" to close it.')
+            sp.run(['systemctl', '--user', 'stop', unit], check=True)
+    if action == 'stop':
+        print('ThinkCam previews are closed.')
+        return
+    preview.find_camera(action == 'ir')
+    unit = UNITS[action]
+    run = ['systemd-run', '--user', '--quiet', '--collect', '--unit=' + unit, '--service-type=exec']
+    for key in ('WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'DISPLAY'):
+        if key in os.environ:
+            run.append('--setenv=' + key + '=' + os.environ[key])
+    run += ['/usr/bin/python3', '-Bu', str(Path(preview.__file__).resolve()), action]
+    sp.run(run, check=True)
+    time.sleep(0.7)
+    if not active(unit):
+        print('Check the privacy shutter and close other apps that use the camera.', file=sys.stderr)
+        sp.run(['journalctl', '--user', '-u', unit, '-n', '6', '-o', 'cat', '--no-pager'])
+        return 1
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, sp.CalledProcessError) as err:
+        sys.exit(str(err))

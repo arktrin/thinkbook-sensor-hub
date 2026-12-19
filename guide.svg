@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 840 1188">
+  <title>ThinkBook cameras and sensors on Linux</title>
+  <style>
+    text {font-family:"Adwaita Sans",sans-serif; fill:#15293e; font-size:18px}
+    .tag {font-size:14px; letter-spacing:1.6px; font-weight:700; fill:#087369}
+    .title {font-size:43px; font-weight:800; letter-spacing:-1px}
+    .header {font-size:25px; font-weight:700}
+    .small {font-size:16px;fill:#415469}
+    .label {font-size:16px;font-weight:600}
+    .cmd {font-family:"Adwaita Mono",monospace;font-size:19px;fill:#005b52;font-weight:700}
+    .line {stroke:#5a8290;stroke-width:1.6;fill:none;stroke-linejoin:round}
+  </style>
+  <rect width="840" height="1188" fill="#ffffff"/>
+  <rect x="46" y="46" width="7" height="16" rx="3.5" fill="#099386"/>
+  <text x="66" y="60" class="tag">LENOVO THINKBOOK 16 G8+ IPH   /   21VH</text>
+  <text x="794" y="60" text-anchor="end" class="tag">THINKCAM  /  LINUX</text>
+  <text x="46" y="120" class="title">Cameras and IR illumination</text>
+  <text x="48" y="156">Slide the privacy shutter to the right to open it and to the left to close it.</text>
+  <rect x="46" y="188" width="748" height="336" rx="19" fill="#eff5f7"/>
+  <text x="68" y="222" class="tag">TOP BEZEL  /  FRONT VIEW</text>
+  <path d="M66 348 H95 L112 332 H728 L745 348 H774 V393 H66Z" fill="#162435"/>
+  <path d="M66 387H774V407H66Z" fill="#d0e2e8"/>
+  <rect x="362" y="328" width="120" height="9" rx="4" fill="#7f93a0"/>
+  <rect x="377" y="328" width="42" height="9" rx="4" fill="#354660"/>
+  <rect x="116" y="351" width="26" height="18" rx="4" fill="#7793ae"/>
+  <circle cx="185" cy="360" r="8" fill="#819ead"/>
+  <circle cx="262" cy="360" r="4" fill="#b9c9d5"/>
+  <rect x="326" y="350" width="33" height="20" rx="5" fill="#a5a6dc"/>
+  <circle cx="422" cy="360" r="17" fill="#4a667e" stroke="#7991a5" stroke-width="2"/>
+  <circle cx="422" cy="360" r="10" fill="#14202d"/>
+  <circle cx="417" cy="356" r="3" fill="#b0d5e0"/>
+  <circle cx="516" cy="360" r="5" fill="#f3f5e7"/>
+  <circle cx="663" cy="360" r="4" fill="#b9c9d5"/>
+  <path class="line" d="M129 346V289 M262 349V313 M422 323V280 M663 349V290 M185 373V439 M342 375V453 M422 381V416L470 442 M516 372V413L616 436"/>
+  <g text-anchor="middle" class="label">
+    <text class="label" x="129" y="279">1 · ToF*</text>
+    <text class="label" x="262" y="302">3 · Microphone</text>
+    <text class="label" x="422" y="269">5 · Privacy shutter</text>
+    <text class="label" x="663" y="279">3 · Microphone</text>
+    <text class="label" x="173" y="461">2 · Ambient</text>
+    <text class="label" x="173" y="481">light sensor</text>
+    <text class="label" x="338" y="476">4 · IR illuminator</text>
+    <text class="label" x="478" y="464">6 · Camera</text>
+    <text class="label" x="655" y="458">7 · Camera</text>
+    <text class="label" x="655" y="478">activity light</text>
+  </g>
+  <text x="48" y="552" class="small">* The time-of-flight (ToF) sensor is optional. It works on the 21VH unit tested with ThinkCam.</text>
+  <text x="48" y="575" class="small">Colors and spacing are approximate. The numbers match the diagram in the Lenovo guide.</text>
+  <text x="46" y="627" class="header">Open and close a camera preview</text>
+  <text x="48" y="659">Open a terminal in the ThinkCam directory and run one of these commands.</text>
+  <rect x="46" y="682" width="748" height="204" rx="13" fill="#eff8f5"/>
+  <path d="M60 733H780 M60 784H780 M60 835H780" stroke="#cbdfdc" stroke-width="1"/>
+  <text class="cmd" x="66" y="714">./thinkcam rgb</text>
+  <text x="292" y="714">Color camera · 1920 × 1080 · 30 fps</text>
+  <text class="cmd" x="66" y="765">./thinkcam ir</text>
+  <text x="292" y="765">IR camera with illumination · 640 × 360 · 15 fps</text>
+  <text class="cmd" x="66" y="816">./thinkcam stop</text>
+  <text x="292" y="816">Close the active ThinkCam camera preview</text>
+  <text class="cmd" x="66" y="867">./thinkcam status</text>
+  <text x="292" y="867">Check device paths without starting a preview</text>
+  <text x="48" y="920">Press Q in the preview window to close it before switching camera modes.</text>
+  <text x="48" y="950" class="small">Previews run locally without audio or recording. The IR illuminator lights every other frame.</text>
+  <text x="48" y="973" class="small">ThinkCam shows the brighter frame in each pair and restores the original mode on exit.</text>
+  <text x="46" y="1019" class="header">If the preview is black</text>
+  <text x="48" y="1050">Check the shutter, close other apps that use the camera and restart the preview.</text>
+  <text x="48" y="1075">In the dark, run ./thinkcam ir to turn on infrared illumination.</text>
+  <path d="M48 1101H792" stroke="#c7d7de"/>
+  <text x="48" y="1132" class="small">Diagram source · Lenovo ThinkBook 16 Gen 8+ User Guide, pp. 1–2</text>
+  <text x="48" y="1155" class="small">https://iknow.lenovo.com.cn/detail/431592</text>
+  <text text-anchor="end" class="tag" x="792" y="1155">USB 5986:2183</text>
+</svg>

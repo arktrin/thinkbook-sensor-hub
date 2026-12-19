@@ -1,0 +1,15 @@
+# ThinkBook 21VH. Restrict access to the two AMS TMF882x streams.
+# Replace THINKCAM_GROUP with a private group before installation.
+# Names are arrays of decimal character codes in hid_sensor_custom sysfs.
+ACTION!="bind|change", GOTO="thinkcam_tof_end"
+SUBSYSTEM!="platform", GOTO="thinkcam_tof_end"
+DRIVER!="hid_sensor_custom", GOTO="thinkcam_tof_end"
+KERNEL!="HID-SENSOR-2000e1.*.auto", GOTO="thinkcam_tof_end"
+DEVPATH!="/devices/pci0000:00/0000:00:12.0/*/001F:8087:0AC2.*/HID-SENSOR-*", GOTO="thinkcam_tof_end"
+ATTR{feature-8-200306/feature-8-200306-value}!="84 77 70 56 56 50 120 0 *", GOTO="thinkcam_tof_end"
+# AMS_HUMAN_DETECT V3010 or AMS_TMF882X V30056
+ATTR{feature-a-200301/feature-a-200301-value}=="65 77 83 95 72 85 77 65 78 95 68 69 84 69 67 84 32 86 51 48 49 48 *|65 77 83 95 84 77 70 56 56 50 88 32 86 51 48 48 53 54 *", \
+  RUN+="/usr/bin/chgrp THINKCAM_GROUP /sys%p/enable_sensor /dev/%k", \
+  RUN+="/usr/bin/chmod g+w /sys%p/enable_sensor", \
+  RUN+="/usr/bin/chmod g+r /dev/%k"
+LABEL="thinkcam_tof_end"

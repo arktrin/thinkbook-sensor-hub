@@ -1,8 +1,14 @@
 # ThinkBook Sensor Hub — Lenovo ThinkBook 16 G8+ IPH (21VH)
 
 Linux tools for testing the sensors, cameras and keyboard backlight on this
-ThinkBook. Each tool runs independently. The [illustrated guide](guide.svg)
-shows the camera and sensor positions on the top bezel.
+ThinkBook. Each tool runs independently.
+
+![Front view of the top bezel. The optional ToF sensor is on the far left, with the ambient light sensor next to it. The camera is in the center.](top-bezel.png)
+
+Facing the screen, look to the left of the first microphone for the
+**ToF sensor (1)** and **ambient light sensor (2)**. The ToF sensor is optional.
+See the [full camera guide](guide.svg) for the shutter controls, infrared
+preview and troubleshooting.
 
 | Device | Command | Interface |
 | --- | --- | --- |

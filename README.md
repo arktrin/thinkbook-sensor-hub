@@ -1,34 +1,39 @@
-# ThinkCam for the Lenovo ThinkBook 16 G8+ IPH (21VH)
+# ThinkBook Sensor Hub — Lenovo ThinkBook 16 G8+ IPH (21VH)
 
-ThinkCam reads the time-of-flight (ToF) and ambient light sensors on Linux.
-It also provides local previews of the RGB and infrared cameras and a keyboard
-backlight test. The [illustrated camera guide](guide.svg) shows where the
-cameras and sensors sit on the top bezel.
+Linux tools for testing the sensors, cameras and keyboard backlight on this
+ThinkBook. Each tool runs independently. The [illustrated guide](guide.svg)
+shows the camera and sensor positions on the top bezel.
 
-The tested ThinkBook has an Intel Sensor Hub (ISH) and most likely an
-**ams OSRAM TMF8821**. The userspace driver in [tof.py](tof.py) decodes two
-custom HID reports from the hub. Once the hub firmware and permissions are
-in place, you can read both sensors without opening the camera, running
-Windows or using `sudo`.
+| Device | Command | Interface |
+| --- | --- | --- |
+| Time-of-flight (ToF) sensor | `./thinkbook-tof --live` | Intel Sensor Hub (ISH), custom HID reports |
+| Ambient light sensor | `./thinkbook-light --live` | Intel ISH, Linux IIO |
+| Color and infrared cameras | `./thinkbook-camera rgb` or `./thinkbook-camera ir` | USB, V4L2 |
+| Keyboard backlight | `./thinkbook-kbd` | Linux LED controls, with two read-only ISH indicators |
+
+The ToF sensor is most likely an **ams OSRAM TMF8821**. The userspace
+driver in [tof.py](tof.py) decodes two custom HID reports from the hub.
+Once the hub firmware and permissions are in place, you can read both
+sensors without opening the camera, running Windows or using `sudo`.
 
 Firmware is not bundled. If the hub fails to start, you can
 [get the ISH firmware from your Windows driver](#get-the-ish-firmware-from-your-windows-driver).
 
 ## Quick start
 
-Run these commands from the project directory. If `thinkcam` is already on
-your `PATH`, you can omit `./`.
+Run these commands from the project directory. Use `--help` with any tool
+to see its options. If the tools are on your `PATH`, you can omit `./`.
 
 ```sh
-./thinkcam status
-./thinkcam tof --once
-./thinkcam light
-./thinkcam live
+./thinkbook-status
+./thinkbook-tof --once
+./thinkbook-light
+./thinkbook-tof --live
 ```
 
 If the ToF channels are missing or access is denied, see
 [Sensor Hub setup](#sensor-hub-setup). A channel marked `disabled` is
-available but idle. ThinkCam enables it while reading.
+available but idle. The ToF tool enables it while reading.
 
 ### Requirements
 
@@ -45,12 +50,12 @@ available but idle. ThinkCam enables it while reading.
 
 ### Using another Linux distribution
 
-ThinkCam was tested on the 21VH configuration described below. Check these
+These tools were tested on the 21VH configuration described below. Check these
 details before using it on a different Linux installation.
 
 | Component | What to check |
 | --- | --- |
-| ToF and ambient light | The kernel must expose the expected HID and IIO devices. You can run `./thinkcam tof --once` and `./thinkcam light` without systemd. |
+| ToF and ambient light | The kernel must expose the expected HID and IIO devices. You can run `./thinkbook-tof --once` and `./thinkbook-light` without systemd. |
 | Camera controls and status | `status` and `stop` call `systemctl --user`. Previews also use `systemd-run --user` and require a running systemd user session. |
 | Executable paths | The scripts expect Python 3, mpv, FFmpeg and brightnessctl in `/usr/bin` for the features that use them. Check with `command -v python3 mpv ffmpeg brightnessctl`. |
 | Device permissions | The setup below uses udev. Choose a private group on your machine for ToF access. Camera and keyboard LED permissions are separate. |
@@ -64,35 +69,38 @@ revision `3607`. These hardware checks apply on every distribution.
 
 | Command | Result |
 | --- | --- |
-| `./thinkcam status` | List devices and check camera previews without starting them |
-| `./thinkcam live` | Show the distance to a person, the nearest zone and a 4 × 4 depth map in centimeters |
-| `./thinkcam tof` | Stream presence and distance readings |
-| `./thinkcam tof --zones` | Show all 16 distances in millimeters, in report order |
-| `./thinkcam tof --once` | Take one presence reading and exit |
-| `./thinkcam tof --zones --once --json` | Print one depth frame with confidence values for each zone |
-| `./thinkcam light` | Read ambient light in lux |
-| `./thinkcam light --live` | Show the current reading, a 30-second graph and summary statistics |
-| `./thinkcam light --json` | Print one ambient light reading as JSON |
-| `./thinkcam kbd` | Test the keyboard backlight and monitor two ISH channels |
-| `./thinkcam rgb` | Preview the color camera at 1920 × 1080 and 30 fps |
-| `./thinkcam ir` | Preview the infrared camera with illumination at 640 × 360 and 15 fps |
-| `./thinkcam stop` | Close camera previews started by ThinkCam |
+| `./thinkbook-status` | List devices and check camera previews without starting them |
+| `./thinkbook-tof --status` | Check access to both ToF channels |
+| `./thinkbook-tof --live` | Show the distance to a person, the nearest zone and a 4 × 4 depth map in centimeters |
+| `./thinkbook-tof` | Stream presence and distance readings |
+| `./thinkbook-tof --zones` | Show all 16 distances in millimeters, in report order |
+| `./thinkbook-tof --once` | Take one presence reading and exit |
+| `./thinkbook-tof --zones --once --json` | Print one depth frame with confidence values for each zone |
+| `./thinkbook-light --status` | Locate the ambient light sensor |
+| `./thinkbook-light` | Read ambient light in lux |
+| `./thinkbook-light --live` | Show the current reading, a 30-second graph and summary statistics |
+| `./thinkbook-light --json` | Print one ambient light reading as JSON |
+| `./thinkbook-kbd` | Test the keyboard backlight and monitor two ISH channels |
+| `./thinkbook-camera status` | Check camera paths and preview status |
+| `./thinkbook-camera rgb` | Preview the color camera at 1920 × 1080 and 30 fps |
+| `./thinkbook-camera ir` | Preview the infrared camera with illumination at 640 × 360 and 15 fps |
+| `./thinkbook-camera stop` | Close the camera preview started by this tool |
 
 Press **Esc** or **Q** to close a sensor or keyboard window. Press **Q** in
 the camera preview before switching cameras. Use **Ctrl+C** to stop a
-continuous reading in the terminal. `./thinkcam stop` only affects camera
+continuous reading in the terminal. `./thinkbook-camera stop` only affects camera
 previews.
 
 ## Test the sensors
 
 ### Time of flight
 
-Open **`./thinkcam live`** and move your hand toward the top bezel.
+Open **`./thinkbook-tof --live`** and move your hand toward the top bezel.
 Lighter cells indicate closer objects. A dash in the window, a dot in the
 terminal grid or `null` in JSON means there is no reliable distance for
 that reading.
 
-Use **`./thinkcam tof --zones`** to measure the distance to your hand in
+Use **`./thinkbook-tof --zones`** to measure the distance to your hand in
 the terminal. Close the live window first because it holds both ToF
 channels open exclusively. The presence channel tracks a person and may
 keep reporting the previous estimate. The physical orientation of the grid
@@ -100,9 +108,9 @@ relative to the screen has yet to be verified.
 
 ### Ambient light
 
-Open **`./thinkcam light --live`**. Cover the sensor on the top bezel with
+Open **`./thinkbook-light --live`**. Cover the sensor on the top bezel with
 your hand for a few seconds, then uncover it. The graph should dip and
-return to its previous level. ThinkCam requests two readings per second.
+return to its previous level. The light tool requests two readings per second.
 The minimum, maximum and range cover the time since launch or the last
 click on **Reset readings**. Measurements stay in memory. The tool leaves
 display brightness unchanged.
@@ -110,13 +118,13 @@ display brightness unchanged.
 Lenovo firmware identifies the physical sensor as
 `LIGHT_AMBIENTLIGHT_CAPELLA_CM32183_VISHAY` with model ID `32183`, matching the
 [Capella CM32183](https://www.capellamicro.com.tw/EN/product_c.php?id=96&mode=14&search=).
-ThinkCam reads the IIO attributes exposed by `hid_sensor_als` and calculates
+The light tool reads the IIO attributes exposed by `hid_sensor_als` and calculates
 illuminance in lux as `(raw + offset) × scale`.
 
 ### Keyboard backlight
 
-Open **`./thinkcam kbd`**. Click a button or press **0** for off, **1** for
-low or **2** for high. ThinkCam sets the level through `brightnessctl`
+Open **`./thinkbook-kbd`**. Click a button or press **0** for off, **1** for
+low or **2** for high. The keyboard tool sets the level through `brightnessctl`
 using the Linux LED device `platform::kbd_backlight`. The keyboard diagram
 and history show the level read back from Linux.
 
@@ -126,7 +134,7 @@ cycle. **Restore level** returns to the initial setting. Closing the window
 normally also restores that setting.
 
 The two lower readings come from the ISH channels `Keyboard Lighting Mode`
-(617) and `Dynamic KB Lighting` (777). ThinkCam polls their values through
+(617) and `Dynamic KB Lighting` (777). The keyboard tool polls their values through
 sysfs without writing to GPIO or enabling continuous reports. On the tested
 laptop the values stayed at 1 and 0 while the keyboard brightness changed.
 Their exact meaning is still unknown. A dash indicates an unavailable channel.
@@ -152,7 +160,7 @@ distinguish the TMF8821 from the TMF8828.
 You can read the LUID while measurements are running.
 
 ```sh
-python3 -B -c "import tof; print(tof.feature(tof.devices()[tof.ZONES], 'feature-7-200307'))"
+python3 -B -c "import hub, tof; print(hub.feature(tof.devices()[tof.ZONES], 'feature-7-200307'))"
 ```
 
 ## ToF report format
@@ -191,7 +199,7 @@ also returns `null` for `distance_mm` when `present` is false.
 
 - **Linux 6.14** added [driver support for the Intel ISH controller](https://github.com/torvalds/linux/blob/v6.14/drivers/hid/intel-ish-hid/ipc/pci-ish.c#L65-L66)
   on this ThinkBook (PCI ID `8086:e445`). On Linux 6.14–6.19, try
-  `./thinkcam status` first. If the hub already exposes the sensor channels,
+  `./thinkbook-tof --status` first. If the hub already exposes the sensor channels,
   you can skip the firmware installer.
 - **Linux 7.0** added [firmware lookup by product family](https://github.com/torvalds/linux/blob/v7.0/drivers/hid/intel-ish-hid/ishtp/loader.c#L273-L281).
   The filename generated by `ish21vh.py` includes this field. To load that
@@ -213,7 +221,7 @@ uname -r
 cat /sys/bus/pci/devices/0000:00:12.0/firmware/base_version
 cat /sys/bus/pci/devices/0000:00:12.0/firmware/project_version
 journalctl -k -b --grep='ISH loader'
-./thinkcam status
+./thinkbook-tof --status
 ```
 
 If the hub already exposes both ToF channels, skip the firmware installation.
@@ -221,15 +229,14 @@ For permission errors, go straight to [Device access](#device-access).
 
 ### Get the ISH firmware from your Windows driver
 
-If `./thinkcam status` already lists both ToF channels, skip this section.
+If `./thinkbook-tof --status` already lists both ToF channels, skip this section.
 Otherwise, check the [kernel requirements](#kernel-compatibility) first.
 The [firmware helper](ish21vh.py) reads the image directly from the
 Windows Driver Store. It supports the tested ThinkBook 21VH and Lenovo's
 `IshHeciExtensionTemplate` package version `5.8.68.0` for `SUBSYS_385C17AA`.
 
 Choose **one** of the following methods. Keep the driver files outside the
-ThinkCam directory. Run the Linux commands from the project directory in
-the same terminal so the `winroot` variable stays set.
+project directory. Run all Linux commands in the same terminal so the `winroot` variable stays set.
 
 #### Option A — Read the Windows partition from Linux
 
@@ -250,13 +257,13 @@ sudo mount -o ro,nosuid,nodev,noexec /dev/nvme0n1p3 "$winroot"
    the File Explorer address bar.
 2. Find the folder named `ishheciextensiontemplate.inf_amd64_803c4cf143ee3f1e`.
    Copy that entire folder, including its name and subfolders, to a removable
-   drive under `ThinkCam-export\Windows\System32\DriverStore\FileRepository\`.
+   drive under `ISH-export\Windows\System32\DriverStore\FileRepository\`.
    Create these parent folders if needed.
 3. In Linux, mount the drive and set `winroot` to the directory that contains
    the copied `Windows` folder. Adjust the example path to your mount point.
 
 ```sh
-winroot="/media/$USER/USB/ThinkCam-export"
+winroot="/media/$USER/USB/ISH-export"
 ```
 
 #### Verify the package
@@ -307,21 +314,21 @@ running versions and the two ToF channels.
 
 ### Device access
 
-The [udev rule](80-thinkcam-tof.rules) grants one group access to read
-and enable the two tested ToF channels. **Replace `THINKCAM_GROUP` in the `chgrp` line
+The [udev rule](80-thinkbook-tof.rules) grants one group access to read
+and enable the two tested ToF channels. **Replace `THINKBOOK_TOF_GROUP` in the `chgrp` line
 with your own private group before installing the rule.** Run `id -gn` to
 check your primary group. All members of the selected group will have access.
 
 ```sh
-udevadm verify 80-thinkcam-tof.rules
-sudo install -m 0644 80-thinkcam-tof.rules /etc/udev/rules.d/
+udevadm verify 80-thinkbook-tof.rules
+sudo install -m 0644 80-thinkbook-tof.rules /etc/udev/rules.d/
 sudo udevadm control --reload
 sudo udevadm trigger --action=change --subsystem-match=platform --sysname-match='HID-SENSOR-2000e1.*.auto' --settle
-./thinkcam status
-./thinkcam tof --once
+./thinkbook-tof --status
+./thinkbook-tof --once
 ```
 
-Device numbers can change. ThinkCam identifies the channels by their
+Device numbers can change. The ToF tool identifies the channels by their
 controller and HID names. No background service polls the sensors.
 If a process exits through `SIGKILL`, it cannot disable its channel.
 After confirming that no reader is using it, you can write `0` to that
@@ -335,7 +342,7 @@ use the system firmware again. Both sensors may become unavailable.
 
 ```sh
 sudo python3 -I ish21vh.py remove
-sudo rm /etc/udev/rules.d/80-thinkcam-tof.rules
+sudo rm /etc/udev/rules.d/80-thinkbook-tof.rules
 sudo udevadm control --reload
 ```
 
@@ -345,7 +352,7 @@ Run these checks from the project directory. They do not access the sensors.
 
 ```sh
 python3 -B -m unittest -v
-udevadm verify 80-thinkcam-tof.rules
+udevadm verify 80-thinkbook-tof.rules
 ```
 
 ## References

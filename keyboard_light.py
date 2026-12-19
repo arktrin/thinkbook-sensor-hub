@@ -8,7 +8,7 @@ from PySide6.QtCore import QRectF, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-import tof
+import hub
 
 
 LED = Path('/sys/class/leds/platform::kbd_backlight')
@@ -35,12 +35,9 @@ def set_level(value):
 
 def find_channels():
     paths = {}
-    for path in tof.PLATFORM.glob('HID-SENSOR-2000e1.*.auto'):
-        real = path.resolve()
-        if tof.PCI.resolve() not in real.parents or not real.parent.name.startswith(tof.HID_PREFIX):
-            continue
+    for path in hub.custom_devices():
         try:
-            name = tof.feature(path, 'feature-a-200301')
+            name = hub.feature(path, 'feature-a-200301')
             if name in CHANNELS.values():
                 code = int((path / 'input-7-200541/input-7-200541-value').read_text())
                 if CHANNELS.get(code) == name:
@@ -97,7 +94,7 @@ class Window(QWidget):
         self.steps = []
         self.history = []
         self.last = None
-        self.setWindowTitle('ThinkCam · Keyboard backlight test')
+        self.setWindowTitle('ThinkBook · Keyboard backlight test')
         self.setFixedSize(600, 566)
         self.setStyleSheet("""
             QWidget {background:#0d1822; color:#f2f7fa; font:16px "Adwaita Sans";}

@@ -1,4 +1,4 @@
-"""Preview the ThinkBook 21VH IR stream using its advertised MS-XU mode."""
+"""Preview ThinkBook USB cameras and control the IR illuminator via MS-XU."""
 import ctypes as ct
 import fcntl
 import os
@@ -6,6 +6,27 @@ import signal
 import struct
 import subprocess as sp
 from pathlib import Path
+
+
+UNITS = {'rgb': 'thinkbook-rgb-preview.service', 'ir': 'thinkbook-ir-lit.service'}
+
+
+def active(unit):
+    return sp.run(['systemctl', '--user', 'is-active', '--quiet', unit]).returncode == 0
+
+
+def status():
+    for mode, unit in UNITS.items():
+        try:
+            device = find_camera(mode == 'ir')
+        except RuntimeError as err:
+            print(f'{mode}  {err}')
+            continue
+        try:
+            state = 'open' if active(unit) else 'closed'
+        except FileNotFoundError:
+            state = 'unknown (systemctl unavailable)'
+        print(f'{mode}  {device}  preview {state}')
 
 
 class Query(ct.Structure):
@@ -146,7 +167,7 @@ def show(ir):
 if __name__ == '__main__':
     import sys
     if sys.argv[1:] not in (['rgb'], ['ir']):
-        sys.exit('Run "thinkcam rgb" or "thinkcam ir".')
+        sys.exit('Run "thinkbook-camera rgb" or "thinkbook-camera ir".')
     try:
         show(sys.argv[1] == 'ir')
     except (OSError, RuntimeError) as err:

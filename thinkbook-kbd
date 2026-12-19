@@ -1,0 +1,17 @@
+#!/usr/bin/python3 -B
+"""Test keyboard backlight levels 0, 1 and 2. Press Esc to restore the initial level and exit."""
+import argparse
+import sys
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    import keyboard_light
+    return keyboard_light.main()
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, ValueError, ImportError) as err:
+        sys.exit(str(err))

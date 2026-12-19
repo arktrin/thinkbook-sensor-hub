@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import ambient_light
+import hub
 import ish21vh
 import tof
 
@@ -69,16 +71,16 @@ class Hardware(unittest.TestCase):
     def test_discovery_ignores_suffix_and_other_sensors(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            hub, platform = root / 'pci', root / 'platform'
+            controller, platform = root / 'pci', root / 'platform'
             platform.mkdir()
             for n, label in ((37, tof.HUMAN), (22, 'Some other sensor')):
-                device = hub / '001F:8087:0AC2.0098' / f'HID-SENSOR-2000e1.{n}.auto'
+                device = controller / '001F:8087:0AC2.0098' / f'HID-SENSOR-2000e1.{n}.auto'
                 for key, value in [('feature-8-200306', 'TMF882x'), ('feature-a-200301', label)]:
                     (device / key).mkdir(parents=True)
                     (device / key / (key + '-value')).write_text(
                         ' '.join(map(str, value.encode())) + ' 0 0 \n')
                 (platform / device.name).symlink_to(device)
-            with patch.multiple(tof, PCI=hub, PLATFORM=platform, IIO=root):
+            with patch.multiple(hub, PCI=controller, PLATFORM=platform):
                 self.assertEqual(tof.devices(), {tof.HUMAN: platform / 'HID-SENSOR-2000e1.37.auto'})
 
     def test_light_scale(self):
@@ -86,7 +88,7 @@ class Hardware(unittest.TestCase):
             root = Path(tmp)
             for field, val in [('raw', '10915'), ('offset', '0'), ('scale', '0.001000000')]:
                 (root / ('in_illuminance_' + field)).write_text(val)
-            self.assertAlmostEqual(tof.illuminance(root), 10.915)
+            self.assertAlmostEqual(ambient_light.illuminance(root), 10.915)
 
     def test_wrong_firmware_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

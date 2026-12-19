@@ -12,9 +12,9 @@ import tof
 
 def main():
     app = QApplication([])
-    app.setDesktopFileName('thinkcam-tof')
+    app.setDesktopFileName('thinkbook-tof')
     win = QWidget()
-    win.setWindowTitle('ThinkCam · ToF distance sensor')
+    win.setWindowTitle('ThinkBook · ToF distance sensor')
     win.setFixedSize(555, 622)
     win.setStyleSheet('''
         QWidget {background:#0d1822; color:#f1faf9; font:16px "Adwaita Sans";}

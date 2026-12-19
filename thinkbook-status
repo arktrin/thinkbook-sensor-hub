@@ -1,0 +1,24 @@
+#!/usr/bin/python3 -B
+"""List ThinkBook cameras, ToF channels and the light sensor without starting a preview or stream."""
+import argparse
+import sys
+
+import ambient_light
+import preview
+import tof
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    failed = False
+    for device, check in [('camera', preview.status), ('tof', tof.status), ('light', ambient_light.status)]:
+        try:
+            check()
+        except (OSError, RuntimeError) as err:
+            print(f'{device}  {err}', file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

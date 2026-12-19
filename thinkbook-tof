@@ -1,0 +1,32 @@
+#!/usr/bin/python3 -B
+"""Read the ThinkBook time-of-flight sensor. Press Ctrl+C to stop streaming."""
+import argparse
+import sys
+
+import tof
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--live', action='store_true', help='Open the 4 × 4 depth map and presence display')
+    mode.add_argument('--status', action='store_true', help='List both ToF channels without enabling them')
+    parser.add_argument('--zones', action='store_true', help='Show all 16 distances in millimeters')
+    parser.add_argument('--once', action='store_true', help='Read one sample and exit')
+    parser.add_argument('--json', action='store_true', help='Print one JSON object per sample')
+    args = parser.parse_args()
+    if (args.live or args.status) and (args.zones or args.once or args.json):
+        parser.error('--live and --status cannot be combined with --zones, --once or --json')
+    if args.status:
+        return tof.status()
+    if args.live:
+        import tof_live
+        return tof_live.main()
+    return tof.run(args)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, ImportError) as err:
+        sys.exit(str(err))

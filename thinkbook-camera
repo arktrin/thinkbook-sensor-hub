@@ -1,0 +1,48 @@
+#!/usr/bin/python3 -B
+"""Preview the ThinkBook USB cameras. Press Q to close the preview."""
+import argparse
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import time
+
+import preview
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=['rgb', 'ir', 'stop', 'status'],
+                        help='rgb — color camera, ir — infrared camera with illumination, '
+                             'stop — close the preview, status — list the cameras')
+    action = parser.parse_args().mode
+    if action == 'status':
+        return preview.status()
+    for mode, unit in preview.UNITS.items():
+        if preview.active(unit):
+            if action != 'stop':
+                raise RuntimeError(f'The {mode} preview is already open. Press Q or run "thinkbook-camera stop" to close it.')
+            sp.run(['systemctl', '--user', 'stop', unit], check=True)
+    if action == 'stop':
+        print('Camera previews are closed.')
+        return
+    preview.find_camera(action == 'ir')
+    unit = preview.UNITS[action]
+    run = ['systemd-run', '--user', '--quiet', '--collect', '--unit=' + unit, '--service-type=exec']
+    for key in ('WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'DISPLAY'):
+        if key in os.environ:
+            run.append('--setenv=' + key + '=' + os.environ[key])
+    run += ['/usr/bin/python3', '-Bu', str(Path(preview.__file__).resolve()), action]
+    sp.run(run, check=True)
+    time.sleep(0.7)
+    if not preview.active(unit):
+        print('Check the privacy shutter and close other apps that use the camera.', file=sys.stderr)
+        sp.run(['journalctl', '--user', '-u', unit, '-n', '6', '-o', 'cat', '--no-pager'])
+        return 1
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, sp.CalledProcessError) as err:
+        sys.exit(str(err))

@@ -10,11 +10,9 @@ import struct
 import sys
 import time
 
+import hub
 
-PLATFORM = Path('/sys/bus/platform/devices')
-IIO = Path('/sys/bus/iio/devices')
-PCI = Path('/sys/bus/pci/devices/0000:00:12.0')
-HID_PREFIX = '001F:8087:0AC2.'
+
 HUMAN = 'AMS_HUMAN_DETECT V3010 Sensor'
 ZONES = 'AMS_TMF882X V30056 Sensor'
 
@@ -28,42 +26,26 @@ ZONE_REPORT = struct.Struct('<26x16I16HIH')
 REPORTS = {HUMAN: PERSON_REPORT, ZONES: ZONE_REPORT}
 
 
-def feature(device, name):
-    numbers = (device / name / (name + '-value')).read_text().split()
-    return ''.join(chr(int(n)) for n in numbers if n != '0')
-
-
 def devices():
-    hub = PCI.resolve()
     result = {}
-    for path in PLATFORM.glob('HID-SENSOR-2000e1.*.auto'):
-        real = path.resolve()
-        if hub not in real.parents or not real.parent.name.startswith(HID_PREFIX):
-            continue
+    for path in hub.custom_devices():
         try:
-            if feature(path, 'feature-8-200306') != 'TMF882x':
+            if hub.feature(path, 'feature-8-200306') != 'TMF882x':
                 continue
-            name = feature(path, 'feature-a-200301')
+            name = hub.feature(path, 'feature-a-200301')
             if name in REPORTS:
                 result[name] = path
         except (FileNotFoundError, ValueError):
             continue
-    for path in IIO.glob('iio:device*'):
-        real = path.resolve()
-        if (hub in real.parents and real.parent.name.startswith('HID-SENSOR-200041.')
-                and (path / 'in_illuminance_raw').exists()):
-            result['light'] = path
     return result
 
 
 def status():
     found = devices()
-    for name, label in ((HUMAN, 'tof'), (ZONES, 'tof --zones'), ('light', 'light')):
+    for name, label in ((HUMAN, 'tof'), (ZONES, 'tof --zones')):
         path = found.get(name)
         if path is None:
             print(f'{label}  not found')
-        elif name == 'light':
-            print(f'light  {path.name}  ambient light')
         else:
             node = Path('/dev') / path.name
             switch = path / 'enable_sensor'
@@ -71,13 +53,6 @@ def status():
             if not os.access(node, os.R_OK) or not os.access(switch, os.W_OK):
                 state = 'access denied, check the udev rule'
             print(f'{label}  {node}  TMF882x  {state}')
-
-
-def illuminance(path):
-    def attr(suffix):
-        return float((path / ('in_illuminance_' + suffix)).read_text())
-
-    return (attr('raw') + attr('offset')) * attr('scale')
 
 
 def parse_report(name, payload):
@@ -129,7 +104,7 @@ def powered(path):
         if err.errno == errno.EBUSY:
             raise RuntimeError('This ToF channel is already in use.') from err
         if err.errno == errno.EACCES:
-            raise RuntimeError('ToF access denied. Check 80-thinkcam-tof.rules.') from err
+            raise RuntimeError('ToF access denied. Check 80-thinkbook-tof.rules.') from err
         raise
     try:
         if switch.read_text().strip() != '0':
@@ -170,8 +145,6 @@ def measurements(path, name, fd):
 
 
 def display(sample):
-    if 'lux' in sample:
-        return f"Ambient light  {sample['lux']:.2f} lx"
     if 'zones_mm' in sample:
         cells = [f'{d:5}' if d is not None else '    ·' for d in sample['zones_mm']]
         return 'TMF882x  ·  16 zones, mm\n' + '\n'.join(
@@ -185,14 +158,10 @@ def display(sample):
 
 
 def run(args):
-    name = 'light' if args.mode == 'light' else ZONES if args.zones else HUMAN
+    name = ZONES if args.zones else HUMAN
     path = devices().get(name)
     if path is None:
-        raise RuntimeError(f'Channel {name} not found. Run "thinkcam status" to check the devices.')
-    if name == 'light':
-        sample = {'lux': round(illuminance(path), 6)}
-        print(json.dumps(sample) if args.json else display(sample))
-        return
+        raise RuntimeError(f'Channel {name} not found. Run "thinkbook-tof --status" to check the channels.')
 
     def stop(signum, frame):
         raise KeyboardInterrupt

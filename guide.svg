@@ -7,13 +7,13 @@
     .header {font-size:25px; font-weight:700}
     .small {font-size:16px;fill:#415469}
     .label {font-size:16px;font-weight:600}
-    .cmd {font-family:"Adwaita Mono",monospace;font-size:19px;fill:#005b52;font-weight:700}
+    .cmd {font-family:"Adwaita Mono",monospace;font-size:16px;fill:#005b52;font-weight:700}
     .line {stroke:#5a8290;stroke-width:1.6;fill:none;stroke-linejoin:round}
   </style>
   <rect width="840" height="1188" fill="#ffffff"/>
   <rect x="46" y="46" width="7" height="16" rx="3.5" fill="#099386"/>
   <text x="66" y="60" class="tag">LENOVO THINKBOOK 16 G8+ IPH   /   21VH</text>
-  <text x="794" y="60" text-anchor="end" class="tag">THINKCAM  /  LINUX</text>
+  <text x="794" y="60" text-anchor="end" class="tag">LINUX  /  USB CAMERAS</text>
   <text x="46" y="120" class="title">Cameras and IR illumination</text>
   <text x="48" y="156">Slide the privacy shutter to the right to open it and to the left to close it.</text>
   <rect x="46" y="188" width="748" height="336" rx="19" fill="#eff5f7"/>
@@ -44,26 +44,26 @@
     <text class="label" x="655" y="458">7 · Camera</text>
     <text class="label" x="655" y="478">activity light</text>
   </g>
-  <text x="48" y="552" class="small">* The time-of-flight (ToF) sensor is optional. It works on the 21VH unit tested with ThinkCam.</text>
+  <text x="48" y="552" class="small">* The time-of-flight (ToF) sensor is optional. On the tested 21VH, run ./thinkbook-tof --live.</text>
   <text x="48" y="575" class="small">Colors and spacing are approximate. The numbers match the diagram in the Lenovo guide.</text>
   <text x="46" y="627" class="header">Open and close a camera preview</text>
-  <text x="48" y="659">Open a terminal in the ThinkCam directory and run one of these commands.</text>
+  <text x="48" y="659">Open a terminal in the project directory and run one of these commands.</text>
   <rect x="46" y="682" width="748" height="204" rx="13" fill="#eff8f5"/>
   <path d="M60 733H780 M60 784H780 M60 835H780" stroke="#cbdfdc" stroke-width="1"/>
-  <text class="cmd" x="66" y="714">./thinkcam rgb</text>
-  <text x="292" y="714">Color camera · 1920 × 1080 · 30 fps</text>
-  <text class="cmd" x="66" y="765">./thinkcam ir</text>
-  <text x="292" y="765">IR camera with illumination · 640 × 360 · 15 fps</text>
-  <text class="cmd" x="66" y="816">./thinkcam stop</text>
-  <text x="292" y="816">Close the active ThinkCam camera preview</text>
-  <text class="cmd" x="66" y="867">./thinkcam status</text>
-  <text x="292" y="867">Check device paths without starting a preview</text>
+  <text class="cmd" x="66" y="714">./thinkbook-camera rgb</text>
+  <text x="338" y="714">Color camera · 1920 × 1080 · 30 fps</text>
+  <text class="cmd" x="66" y="765">./thinkbook-camera ir</text>
+  <text x="338" y="765">IR camera with illumination · 640 × 360 · 15 fps</text>
+  <text class="cmd" x="66" y="816">./thinkbook-camera stop</text>
+  <text x="338" y="816">Close the active camera preview</text>
+  <text class="cmd" x="66" y="867">./thinkbook-camera status</text>
+  <text x="338" y="867">Check camera paths and preview status</text>
   <text x="48" y="920">Press Q in the preview window to close it before switching camera modes.</text>
   <text x="48" y="950" class="small">Previews run locally without audio or recording. The IR illuminator lights every other frame.</text>
-  <text x="48" y="973" class="small">ThinkCam shows the brighter frame in each pair and restores the original mode on exit.</text>
+  <text x="48" y="973" class="small">The preview shows the brighter frame in each pair and restores the original mode on exit.</text>
   <text x="46" y="1019" class="header">If the preview is black</text>
   <text x="48" y="1050">Check the shutter, close other apps that use the camera and restart the preview.</text>
-  <text x="48" y="1075">In the dark, run ./thinkcam ir to turn on infrared illumination.</text>
+  <text x="48" y="1075">In the dark, run ./thinkbook-camera ir to turn on infrared illumination.</text>
   <path d="M48 1101H792" stroke="#c7d7de"/>
   <text x="48" y="1132" class="small">Diagram source · Lenovo ThinkBook 16 Gen 8+ User Guide, pp. 1–2</text>
   <text x="48" y="1155" class="small">https://iknow.lenovo.com.cn/detail/431592</text>

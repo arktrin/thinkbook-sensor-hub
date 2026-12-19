@@ -8,7 +8,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QShortcut
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-import tof
+import ambient_light
 
 
 class Reader(QThread):
@@ -22,10 +22,10 @@ class Reader(QThread):
             start = time.monotonic()
             try:
                 if path is None:
-                    path = tof.devices().get('light')
+                    path = ambient_light.device()
                 if path is None:
                     raise OSError('Ambient light sensor not found')
-                value = tof.illuminance(path)
+                value = ambient_light.illuminance(path)
                 if not math.isfinite(value) or value < 0:
                     raise ValueError('Invalid ambient light reading')
                 self.sample.emit(time.monotonic(), value)
@@ -98,7 +98,7 @@ class Chart(QWidget):
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('ThinkCam · Ambient light')
+        self.setWindowTitle('ThinkBook · Ambient light')
         self.setFixedSize(600, 490)
         self.setStyleSheet("""
             QWidget {background:#0d1822; color:#f2f7fa; font:16px "Adwaita Sans";}

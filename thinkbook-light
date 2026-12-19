@@ -1,0 +1,33 @@
+#!/usr/bin/python3 -B
+"""Read the ThinkBook ambient light sensor in lux."""
+import argparse
+import json
+import sys
+
+import ambient_light
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--live', action='store_true', help='Show a live graph and measurement statistics')
+    mode.add_argument('--status', action='store_true', help='Find the IIO device without taking a reading')
+    mode.add_argument('--json', action='store_true', help='Print the reading as JSON')
+    args = parser.parse_args()
+    if args.status:
+        return ambient_light.status()
+    if args.live:
+        import light_live
+        return light_live.main()
+    path = ambient_light.device()
+    if path is None:
+        raise RuntimeError('Ambient light sensor not found. Check the Intel Sensor Hub firmware.')
+    lux = round(ambient_light.illuminance(path), 6)
+    print(json.dumps({'lux': lux}) if args.json else f'Ambient light  {lux:.2f} lx')
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, ValueError, ImportError) as err:
+        sys.exit(str(err))
